@@ -1,0 +1,65 @@
+{
+  "person": "Halet Çambel",
+  "hubs": [
+    "Nail Çakırhan",
+    "Hasan Cemil Çambel",
+    "Helmuth Theodor Bossert",
+    "Suat Aşani",
+    "Ibrahim Hakki Pasha",
+    "Karatepe",
+    "Karatepe bilingual",
+    "Karatepe-Aslantaş Open-Air Museum",
+    "Akyaka, Ula",
+    "Çayönü",
+    "Robert John Braidwood",
+    {
+      "title": "Turkey at the 1936 Summer Olympics",
+      "links": "all"
+    },
+    {
+      "title": "Fencing at the 1936 Summer Olympics – Women's foil",
+      "links": "all"
+    }
+  ],
+  "extra": [
+    "Linda Braidwood",
+    "Turkish Historical Society",
+    "Hittitology",
+    "Hieroglyphic Luwian",
+    "Luwian language",
+    "Syro-Hittite states",
+    "Mustafa Kemal Kurdaş",
+    "Middle East Technical University",
+    "Keban Dam",
+    "Aslantaş Dam",
+    "Talat Tunçalp",
+    "C. H. E. Haspels",
+    "Turkish women in sports",
+    "1916 in archaeology",
+    "2014 in archaeology",
+    "Bahadır Alkım",
+    "Nimet Özgüç",
+    "Tahsin Özgüç",
+    "Jale İnan",
+    "Afet İnan",
+    "Muazzez İlmiye Çığ",
+    "Kurt Bittel",
+    "Zehra Say",
+    "TrowelBlazers",
+    "Kadirli",
+    "Osmaniye Province",
+    "Ottoman Military College",
+    "Kadın Gazetesi",
+    "List of Robert College alumni",
+    "Aga Khan Award for Architecture",
+    "Zincirli Höyük",
+    "Carchemish",
+    "Domuztepe",
+    "Hattusa",
+    "Fencing at the 1936 Summer Olympics"
+  ],
+  "exclude": [],
+  "exclude_patterns": [
+    "^Turkey at the (?!1936 Summer Olympics$)"
+  ]
+}

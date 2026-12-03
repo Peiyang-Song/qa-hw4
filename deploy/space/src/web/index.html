@@ -1,0 +1,153 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Halet Çambel QA</title>
+<style>
+  :root {
+    --bg: #f7f5f0; --panel: #ffffff; --ink: #1d1b18; --muted: #6b665d; --line: #e3ddd2;
+    --accent: #8a4b16; --accent-soft: #f3e7da; --good: #2f6b3a; --warn: #9a5b00;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #161513; --panel: #201e1b; --ink: #ece7de; --muted: #a39d92; --line: #36322c;
+      --accent: #e0a060; --accent-soft: #2e251b; --good: #7cc48a; --warn: #e3b050;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 16px/1.55 "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif; }
+  main { max-width: 760px; margin: 0 auto; padding: 40px 16px 64px; }
+  h1 { font-size: 1.9rem; margin: 0 0 4px; letter-spacing: -0.01em; }
+  .sub { color: var(--muted); margin: 0 0 28px; font-size: 0.98rem; }
+  form { display: flex; gap: 8px; }
+  input { flex: 1; min-width: 0; padding: 12px 14px; font: inherit; color: var(--ink); background: var(--panel);
+          border: 1px solid var(--line); border-radius: 10px; }
+  input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  button { padding: 12px 18px; font: inherit; font-weight: 600; color: #fff; background: var(--accent);
+           border: 0; border-radius: 10px; cursor: pointer; }
+  button:disabled { opacity: 0.6; cursor: progress; }
+  .examples { margin: 12px 0 0; display: flex; flex-wrap: wrap; gap: 6px; }
+  .examples button { background: var(--accent-soft); color: var(--ink); font-weight: 400; font-size: 0.88rem;
+                     padding: 6px 10px; border-radius: 999px; }
+  .card { margin-top: 28px; background: var(--panel); border: 1px solid var(--line); border-radius: 14px;
+          padding: 22px 22px 18px; }
+  .label { text-transform: uppercase; letter-spacing: 0.08em; font-size: 0.72rem; color: var(--muted); margin: 0 0 6px; }
+  .answer { font-size: 1.45rem; margin: 0 0 14px; }
+  .answer.abstain { color: var(--warn); }
+  .sources a { color: var(--accent); margin-right: 12px; }
+  details { margin-top: 16px; border-top: 1px solid var(--line); padding-top: 12px; }
+  summary { cursor: pointer; color: var(--muted); }
+  ol, ul { padding-left: 20px; margin: 8px 0; }
+  .meter { display: grid; grid-template-columns: 90px 1fr 48px; align-items: center; gap: 8px; margin: 6px 0;
+           font-size: 0.9rem; }
+  .bar { height: 8px; background: var(--line); border-radius: 4px; overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--good); }
+  .err { color: var(--warn); }
+  footer { margin-top: 36px; color: var(--muted); font-size: 0.85rem; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85em; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Ask about Halet Çambel</h1>
+  <p class="sub">Turkish archaeologist (Karatepe, Çayönü) and 1936 Olympic fencer. Answers come from a corpus of
+    English Wikipedia articles about her and the people, places, events and works linked to her; questions the
+    record cannot answer get <em>unanswerable</em>.</p>
+
+  <form id="ask">
+    <input id="q" name="question" autocomplete="off" placeholder="e.g. Who was Halet Çambel's husband?" required>
+    <button id="go" type="submit">Ask</button>
+  </form>
+  <div class="examples" id="examples"></div>
+
+  <section class="card" id="result" hidden>
+    <p class="label">Answer</p>
+    <p class="answer" id="answer"></p>
+    <p class="label">Sources</p>
+    <div class="sources" id="sources"></div>
+    <details>
+      <summary>How the answer was found</summary>
+      <div id="steps"></div>
+      <div id="confidence"></div>
+      <p class="label" style="margin-top:12px">Articles read</p>
+      <ul id="contexts"></ul>
+      <p id="time" class="sub"></p>
+    </details>
+  </section>
+
+  <footer>Generator: Llama 3.1 8B Instruct. Retrieval: BM25 + e5-small-v2 fused by RRF, cross-encoder re-ranking.
+    API: <code>GET /answer?question=…</code></footer>
+</main>
+<script>
+  const examples = [
+    "Who was Halet Çambel's husband?",
+    "Where is Karatepe?",
+    "What did Halet Çambel eat for lunch on her 30th birthday?",
+  ];
+  const box = document.getElementById("examples");
+  for (const text of examples) {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = text;
+    b.onclick = () => { document.getElementById("q").value = text; ask(); };
+    box.appendChild(b);
+  }
+  const wiki = (title) => "https://en.wikipedia.org/wiki/" + encodeURIComponent(title.replaceAll(" ", "_"));
+  const el = (tag, text) => { const e = document.createElement(tag); e.textContent = text; return e; };
+
+  async function ask(event) {
+    if (event) event.preventDefault();
+    const question = document.getElementById("q").value.trim();
+    if (!question) return;
+    const go = document.getElementById("go");
+    go.disabled = true; go.textContent = "Thinking…";
+    const result = document.getElementById("result");
+    try {
+      const response = await fetch("/api/explain?question=" + encodeURIComponent(question));
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.detail || response.statusText);
+      const answer = document.getElementById("answer");
+      answer.textContent = data.answer_candidate;
+      answer.className = "answer" + (data.answer_candidate === "unanswerable" ? " abstain" : "");
+      const sources = document.getElementById("sources");
+      sources.replaceChildren();
+      if (!data.sources.length) sources.appendChild(el("span", "none"));
+      for (const title of data.sources) {
+        const a = el("a", title); a.href = wiki(title); a.target = "_blank"; a.rel = "noopener";
+        sources.appendChild(a);
+      }
+      const steps = document.getElementById("steps");
+      steps.replaceChildren();
+      if (data.steps.length) {
+        steps.appendChild(el("p", "The question was answered in steps:"));
+        const ol = document.createElement("ol");
+        for (const step of data.steps) ol.appendChild(el("li", step.query + " → " + step.answer));
+        steps.appendChild(ol);
+      }
+      const conf = document.getElementById("confidence");
+      conf.replaceChildren();
+      for (const [name, value] of Object.entries(data.confidence)) {
+        const row = document.createElement("div"); row.className = "meter";
+        const bar = document.createElement("div"); bar.className = "bar";
+        const fill = document.createElement("span"); fill.style.width = (100 * value).toFixed(0) + "%";
+        bar.appendChild(fill);
+        row.append(el("span", name), bar, el("span", value.toFixed(2)));
+        conf.appendChild(row);
+      }
+      const contexts = document.getElementById("contexts");
+      contexts.replaceChildren(...data.context_titles.map((t) => el("li", t)));
+      document.getElementById("time").textContent = "Answered in " + data.seconds + " s.";
+      result.hidden = false;
+    } catch (error) {
+      document.getElementById("answer").textContent = "Error: " + error.message;
+      document.getElementById("answer").className = "answer err";
+      result.hidden = false;
+    } finally {
+      go.disabled = false; go.textContent = "Ask";
+    }
+  }
+  document.getElementById("ask").addEventListener("submit", ask);
+</script>
+</body>
+</html>
