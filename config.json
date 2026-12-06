@@ -1,5 +1,5 @@
 {
-  "corpus": "p-song1/halet-cambel-qa",
+  "corpus": "VanishD/halet-cambel-qa",
   "generation": {
     "model_name": "us.meta.llama3-1-8b-instruct-v1:0",
     "num_candidates": 5,

@@ -2,10 +2,10 @@
 
 Team: Peiyang Song, Weihua Du. Assigned person: **Halet Çambel** (Turkish archaeologist and 1936 Olympic fencer).
 
-- **Context corpus (Hugging Face):** `p-song1/halet-cambel-qa` (`load_dataset("p-song1/halet-cambel-qa", split="train")`;
+- **Context corpus (Hugging Face):** `VanishD/halet-cambel-qa` (`load_dataset("VanishD/halet-cambel-qa", split="train")`;
   the task questions are `questions_dev.jsonl` and `questions_test.jsonl` in the same repository)
-- **Endpoint (base URL):** https://p-song1-halet-cambel-qa.hf.space
-  - `curl -G "https://p-song1-halet-cambel-qa.hf.space/answer" --data-urlencode "question=<question>"`
+- **Endpoint (base URL):** https://vanishd-halet-cambel-qa.hf.space
+  - `curl -G "https://vanishd-halet-cambel-qa.hf.space/answer" --data-urlencode "question=<question>"`
   - the same URL in a browser opens the web UI
 - **Generator:** Llama 3.1 8B Instruct (`us.meta.llama3-1-8b-instruct-v1:0`) through the course AI Gateway, for every run.
 
@@ -125,7 +125,7 @@ which is what every run uses.
 ## Deployment
 
 The endpoint is a Docker Hugging Face Space running `src/app.py` on the code in `src/` and the `final` run of
-`config.json`. `deploy/build_space.sh p-song1/halet-cambel-qa` assembles it in `deploy/space/` (code, config
+`config.json`. `deploy/build_space.sh VanishD/halet-cambel-qa` assembles it in `deploy/space/` (code, config
 pointing at the Hugging Face corpus, Dockerfile, the final encoder's chunk embeddings and the response cache);
 the gateway key and base URL are Space secrets (`LITELLM_API_KEY`, `LITELLM_BASE_URL`), never in the code. On
 two CPU threads a question takes about 2 to 25 seconds (the endpoint skips the verifier's NLI step when the

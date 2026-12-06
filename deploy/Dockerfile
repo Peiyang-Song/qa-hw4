@@ -1,6 +1,6 @@
 # Hugging Face Space (Docker SDK) serving the final system: GET /answer?question=... and a web UI at /.
 # Secrets (Space settings -> Variables and secrets): LITELLM_API_KEY, LITELLM_BASE_URL. LLM_BUDGET_USD stops new
-# gateway calls once the key's reported spend reaches it (the key's own cap is $90).
+# gateway calls once the key's reported spend reaches it (the key's own cap is $20).
 FROM python:3.12-slim
 
 RUN useradd -m -u 1000 user
@@ -13,7 +13,7 @@ ENV HOME=/home/user \
     OMP_NUM_THREADS=2 \
     LLM_TIMEOUT_SECONDS=15 \
     LLM_MAX_RETRIES=1 \
-    LLM_BUDGET_USD=85
+    LLM_BUDGET_USD=18
 WORKDIR /home/user/app
 
 COPY --chown=user requirements.txt .

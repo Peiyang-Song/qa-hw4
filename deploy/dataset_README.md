@@ -30,8 +30,8 @@ Muslim background to compete at the Olympic Games (fencing, Berlin 1936).
 
 ```python
 from datasets import load_dataset
-corpus = load_dataset("p-song1/halet-cambel-qa", split="train")  # corpus[i] -> {"title", "pageid", "text"}
-questions = load_dataset("json", data_files={split: f"hf://datasets/p-song1/halet-cambel-qa/questions_{split}.jsonl"
+corpus = load_dataset("VanishD/halet-cambel-qa", split="train")  # corpus[i] -> {"title", "pageid", "text"}
+questions = load_dataset("json", data_files={split: f"hf://datasets/VanishD/halet-cambel-qa/questions_{split}.jsonl"
                                              for split in ("dev", "test")})
 ```
 
