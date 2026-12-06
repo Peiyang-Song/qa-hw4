@@ -4,7 +4,7 @@ author: "Peiyang Song, Weihua Du"
 ---
 
 - Dataset: `VanishD/halet-cambel-qa` on Hugging Face. 
-- Endpoint: <https://vanishd-halet-cambel-qa.hf.space> (`/answer`, web UI at `/`). 
+- Endpoint: <https://halet-cambel-qa-665648115752.us-central1.run.app> (`/answer`, web UI at `/`). 
 - Generator: Llama 3.1 8B Instruct (`us.meta.llama3-1-8b-instruct-v1:0`). 
 
 **For result checking:** EM and source precision/recall are printed by `src/eval_generation.py` on the submitted run files. False abstention rates, EM on answerable questions and gold-title coverage of `context_titles` are computed from the same files by `src/analysis.py`.

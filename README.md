@@ -4,8 +4,8 @@ Team: Peiyang Song, Weihua Du. Assigned person: **Halet Çambel** (Turkish archa
 
 - **Context corpus (Hugging Face):** `VanishD/halet-cambel-qa` (`load_dataset("VanishD/halet-cambel-qa", split="train")`;
   the task questions are `questions_dev.jsonl` and `questions_test.jsonl` in the same repository)
-- **Endpoint (base URL):** https://vanishd-halet-cambel-qa.hf.space
-  - `curl -G "https://vanishd-halet-cambel-qa.hf.space/answer" --data-urlencode "question=<question>"`
+- **Endpoint (base URL):** https://halet-cambel-qa-665648115752.us-central1.run.app
+  - `curl -G "https://halet-cambel-qa-665648115752.us-central1.run.app/answer" --data-urlencode "question=<question>"`
   - the same URL in a browser opens the web UI
 - **Generator:** Llama 3.1 8B Instruct (`us.meta.llama3-1-8b-instruct-v1:0`) through the course AI Gateway, for every run.
 
@@ -28,7 +28,7 @@ Team: Peiyang Song, Weihua Du. Assigned person: **Halet Çambel** (Turkish archa
 | `src/system.py`, `src/run.py` | The pipeline for any run in `config.json["runs"]`, and the CLI that writes `runs/<split>/<run>.jsonl` |
 | `src/metrics.py`, `src/eval_generation.py` | HW3 metrics (same four function names) and the HW3 scorer, unchanged |
 | `src/analysis.py`, `src/retrieval_eval.py` | Report tables (incl. false abstention rate) and the dev retrieval diagnostics behind `improve_1` |
-| `src/app.py`, `src/web/index.html`, `deploy/` | The endpoint, the web UI, and the Hugging Face Space packaging |
+| `src/app.py`, `src/web/index.html`, `deploy/` | The endpoint, the web UI, and the container packaging |
 
 `config.json` holds every setting: the generator and its decoding settings, chunking, retrieval, the two dense
 encoders, the likelihood model, voting, multi-hop, abstention (with the two thresholds calibrated on dev),
@@ -124,11 +124,19 @@ which is what every run uses.
 
 ## Deployment
 
-The endpoint is a Docker Hugging Face Space running `src/app.py` on the code in `src/` and the `final` run of
-`config.json`. `deploy/build_space.sh VanishD/halet-cambel-qa` assembles it in `deploy/space/` (code, config
-pointing at the Hugging Face corpus, Dockerfile, the final encoder's chunk embeddings and the response cache);
-the gateway key and base URL are Space secrets (`LITELLM_API_KEY`, `LITELLM_BASE_URL`), never in the code. On
-two CPU threads a question takes about 2 to 25 seconds (the endpoint skips the verifier's NLI step when the
+The endpoint runs on Google Cloud Run: a Docker container running `src/app.py` on the code in `src/` and the
+`final` run of `config.json`. `deploy/build_space.sh VanishD/halet-cambel-qa` assembles the container folder in
+`deploy/space/` (code, config pointing at the Hugging Face corpus, Dockerfile, the final encoder's chunk embeddings
+and the response cache). It is deployed with
+
+```bash
+cd deploy/space && gcloud run deploy halet-cambel-qa --source . --region us-central1 --allow-unauthenticated \
+  --memory 8Gi --cpu 8 --cpu-boost --min-instances 0 --max-instances 2 --concurrency 2 --timeout 120 --port 7860 \
+  --set-env-vars OMP_NUM_THREADS=8,LITELLM_API_KEY=<key>,LITELLM_BASE_URL=<gateway url>
+```
+
+The gateway key and base URL are service environment variables (`LITELLM_API_KEY`, `LITELLM_BASE_URL`), never in
+the code. On 8 vCPUs a question takes about 1 to 25 seconds (the endpoint skips the verifier's NLI step when the
 sample agreement alone already decides the abstention gate, which never changes the answer); a question from
 `questions_test.jsonl` returns exactly its answer in `runs/test/final.jsonl`. `deploy/build_dataset.sh` assembles the dataset
 repository (`corpus.csv`, the two question files and the dataset card).
